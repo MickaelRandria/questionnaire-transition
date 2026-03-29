@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire – Projet Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ─── CONFIG COULEURS ─── */
+  :root {
+    --teal:        #2ABFAA;
+    --teal-dark:   #1E9E8C;
+    --teal-light:  #E8F8F6;
+    --teal-mid:    #B2E8E2;
+    --bg:          #F0FAF8;
+    --card:        #FFFFFF;
+    --text:        #1A2E2B;
+    --muted:       #7A9E99;
+    --border:      #D4EDEA;
+    --error:       #E05252;
+    --radius:      16px;
+    --radius-sm:   10px;
+    --shadow:      0 4px 24px rgba(42,191,170,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+    color: var(--text);
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--teal-dark);
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ─── STEPPER ─── */
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s 0.1s ease both;
+    width: 100%;
+    max-width: 360px;
+  }
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+  .step-circle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--muted);
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+  }
+  .step-circle.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: white;
+    box-shadow: 0 0 0 4px rgba(42,191,170,0.2);
+  }
+  .step-circle.done {
+    background: var(--teal-dark);
+    border-color: var(--teal-dark);
+    color: white;
+  }
+  .step-circle.done::after {
+    content: '✓';
+    font-size: 14px;
+  }
+  .step-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .step-label.active { color: var(--teal-dark); font-weight: 600; }
+  .step-connector {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin-top: -20px;
+    transition: background 0.3s;
+  }
+  .step-connector.done { background: var(--teal); }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 440px;
+    animation: fadeUp 0.4s ease both;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  /* ─── STEP PANELS ─── */
+  .step-panel { display: none; }
+  .step-panel.visible { display: block; }
+
+  /* ─── FIELDS ─── */
+  .field-group { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: #FAFEFE;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(42,191,170,0.12);
+    background: white;
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+  select { cursor: pointer; }
+
+  /* Chips / choix multiples */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 14px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #FAFEFE;
+    color: var(--text);
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal-dark); }
+  .chip.selected {
+    background: var(--teal-light);
+    border-color: var(--teal);
+    color: var(--teal-dark);
+  }
+
+  /* Range slider */
+  .range-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%; height: 4px;
+    border-radius: 4px;
+    background: var(--border);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--teal);
+    border: 3px solid white;
+    box-shadow: 0 2px 6px rgba(42,191,170,0.4);
+  }
+  .range-value {
+    text-align: center;
+    font-weight: 600;
+    color: var(--teal-dark);
+    font-size: 14px;
+  }
+
+  /* Error */
+  .field-error {
+    font-size: 11px;
+    color: var(--error);
+    margin-top: 4px;
+    display: none;
+  }
+  .field-error.show { display: block; }
+
+  /* ─── BUTTONS ─── */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .btn-back {
+    flex: 1;
+    padding: 14px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: var(--teal); color: var(--teal-dark); }
+  .btn-next {
+    flex: 2;
+    padding: 14px;
+    border-radius: 50px;
+    border: none;
+    background: var(--teal);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(42,191,170,0.35);
+  }
+  .btn-next:hover { background: var(--teal-dark); transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+  .btn-next:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 440px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* ─── SUMMARY ─── */
+  .summary-block {
+    background: var(--teal-light);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .summary-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--teal-dark);
+    margin-bottom: 4px;
+  }
+  .summary-value {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* ─── SUCCESS ─── */
+  .success-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .success-screen.visible { display: flex; }
+  .success-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+  .success-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--text);
+  }
+  .success-text { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 300px; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .slide-in {
+    animation: fadeUp 0.35s ease both;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     CONFIG — MODIFIE ICI POUR CHAQUE CLIENT
+═════════════════════════════════════════ -->
+<script>
+const CONFIG = {
+  // ── Formspree ──────────────────────────────────────
+  formspreeId: "mzdkerno", // ← Remplace par ton ID Formspree (ex: xpwzgkrb)
+
+  // ── Branding ──────────────────────────────────────
+  logoText:   "Studio",          // Nom affiché en haut
+  projectTag: "Transition Pro",  // Tag sous le logo
+
+  // ── Étapes ────────────────────────────────────────
+  steps: [
+    { id: "perso",      label: "Profil"   },
+    { id: "projet",     label: "Projet"   },
+    { id: "site",       label: "Site web" },
+    { id: "recap",      label: "Récap"    },
+  ]
+};
+</script>
+<!-- ═══════════════════════════════════════ -->
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo" id="logoText"></div>
+  <div class="subtitle" id="projectTag"></div>
+</div>
+
+<!-- STEPPER -->
+<div class="stepper" id="stepper"></div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressBar"></div>
+</div>
+
+<!-- CARD PRINCIPALE -->
+<div class="card" id="mainCard">
+
+  <!-- ── ÉTAPE 1 : PROFIL PERSO ── -->
+  <div class="step-panel visible" id="panel-0">
+    <div class="card-title">Ton parcours</div>
+    <div class="card-desc">Dis-moi qui tu es et d'où tu viens professionnellement.</div>
+
+    <div class="field-group">
+      <label>Prénom & Nom *</label>
+      <input type="text" id="name" placeholder="Marie Dupont" />
+      <div class="field-error" id="err-name">Ce champ est requis.</div>
+    </div>
+
+    <div class="field-group">
+      <label>Email *</label>
+      <input type="email" id="email" placeholder="marie@email.com" />
+      <div class="field-error" id="err-email">Email invalide.</div>
+    </div>
+
+    <div class="field-group">
+      <label>Métier actuel ou dernier poste</label>
+      <input type="text" id="currentJob" placeholder="Ex : Responsable RH, Professeur, Comptable…" />
+    </div>
+
+    <div class="field-group">
+      <label>Secteur d'activité actuel</label>
+      <input type="text" id="sector" placeholder="Ex : Éducation, Finance, Industrie…" />
+    </div>
+
+    <div class="field-group">
+      <label>Années d'expérience</label>
+      <div class="range-wrap">
+        <input type="range" id="experience" min="0" max="30" value="5"
+               oninput="document.getElementById('xpVal').textContent = this.value + ' ans'" />
+        <div class="range-labels"><span>0 an</span><span>30 ans</span></div>
+        <div class="range-value" id="xpVal">5 ans</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ÉTAPE 2 : PROJET DE TRANSITION ── -->
+  <div class="step-panel" id="panel-1">
+    <div class="card-title">Ton projet</div>
+    <div class="card-desc">Parle-moi de ta reconversion ou transition professionnelle.</div>
+
+    <div class="field-group">
+      <label>Vers quel domaine tu te tournes ? *</label>
+      <input type="text" id="newField" placeholder="Ex : Coaching, UX Design, Artisanat, Freelance…" />
+      <div class="field-error" id="err-newField">Ce champ est requis.</div>
+    </div>
+
+    <div class="field-group">
+      <label>Pourquoi ce changement ? (en quelques mots)</label>
+      <textarea id="why" placeholder="Ex : J'ai envie de plus de sens, de liberté, de me reconnecter à une passion…"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>Où en es-tu dans ta transition ?</label>
+      <div class="chips" id="chips-stage">
+        <span class="chip" data-val="Réflexion">💭 Réflexion</span>
+        <span class="chip" data-val="Formation en cours">📚 Formation en cours</span>
+        <span class="chip" data-val="Déjà lancé·e">🚀 Déjà lancé·e</span>
+        <span class="chip" data-val="En attente d'un déclic">✨ En attente d'un déclic</span>
+      </div>
+      <input type="hidden" id="stage" />
+    </div>
+
+    <div class="field-group">
+      <label>Qui est ton public cible ?</label>
+      <textarea id="audience" placeholder="Ex : PME locales, particuliers entre 30 et 50 ans, créateurs indépendants…"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>Tu as déjà un nom / une marque perso ?</label>
+      <div class="chips" id="chips-brand">
+        <span class="chip" data-val="Oui">✅ Oui</span>
+        <span class="chip" data-val="Non, à construire">🧩 Non, à construire</span>
+        <span class="chip" data-val="En cours">⏳ En cours</span>
+      </div>
+      <input type="hidden" id="brand" />
+    </div>
+  </div>
+
+  <!-- ── ÉTAPE 3 : BESOINS SITE WEB ── -->
+  <div class="step-panel" id="panel-2">
+    <div class="card-title">Ton site web</div>
+    <div class="card-desc">Dis-moi comment tu imagines ton site et ce qu'il doit faire.</div>
+
+    <div class="field-group">
+      <label>Quel est l'objectif principal du site ? *</label>
+      <div class="chips" id="chips-goal">
+        <span class="chip" data-val="Présenter mon offre">🎯 Présenter mon offre</span>
+        <span class="chip" data-val="Générer des leads">📩 Générer des leads</span>
+        <span class="chip" data-val="Portfolio / CV en ligne">📁 Portfolio / CV en ligne</span>
+        <span class="chip" data-val="Vendre des services">💶 Vendre des services</span>
+        <span class="chip" data-val="Blog / Contenu">✍️ Blog / Contenu</span>
+      </div>
+      <input type="hidden" id="goal" />
+      <div class="field-error" id="err-goal">Sélectionne au moins un objectif.</div>
+    </div>
+
+    <div class="field-group">
+      <label>Des références de sites que tu aimes ?</label>
+      <textarea id="refs" placeholder="Colle des URLs ou décris le style qui te plaît…"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>Quel budget envisages-tu ? (approximatif)</label>
+      <select id="budget">
+        <option value="">— Sélectionne —</option>
+        <option value="< 500€">Moins de 500€</option>
+        <option value="500€ – 1 500€">500€ – 1 500€</option>
+        <option value="1 500€ – 3 000€">1 500€ – 3 000€</option>
+        <option value="> 3 000€">Plus de 3 000€</option>
+        <option value="Pas encore défini">Pas encore défini</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label>Deadline souhaitée</label>
+      <div class="chips" id="chips-deadline">
+        <span class="chip" data-val="ASAP">🔥 ASAP</span>
+        <span class="chip" data-val="Dans 1 mois">1 mois</span>
+        <span class="chip" data-val="Dans 2-3 mois">2–3 mois</span>
+        <span class="chip" data-val="Pas de rush">Pas de rush</span>
+      </div>
+      <input type="hidden" id="deadline" />
+    </div>
+
+    <div class="field-group">
+      <label>Autres infos ou envies à partager ?</label>
+      <textarea id="extras" placeholder="Couleurs, fonctionnalités spécifiques, contraintes techniques, anecdotes…"></textarea>
+    </div>
+  </div>
+
+  <!-- ── ÉTAPE 4 : RÉCAPITULATIF ── -->
+  <div class="step-panel" id="panel-3">
+    <div class="card-title">Récapitulatif</div>
+    <div class="card-desc">Vérifie tes réponses avant d'envoyer.</div>
+    <div id="summaryContent"></div>
+  </div>
+
+  <!-- BOUTONS NAV -->
+  <div class="btn-row" id="btnRow">
+    <button class="btn-back" id="btnBack" style="display:none" onclick="prevStep()">← Retour</button>
+    <button class="btn-next" id="btnNext" onclick="nextStep()">Continuer →</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="card success-screen" id="successScreen">
+  <div class="success-icon">🎉</div>
+  <div class="success-title">Envoyé !</div>
+  <div class="success-text" id="successMsg"></div>
+</div>
+
+<!-- ═══════════ SCRIPT ═══════════ -->
+<script>
+// ── Init depuis CONFIG ──────────────────────────────
+document.getElementById('logoText').textContent   = CONFIG.logoText;
+document.getElementById('projectTag').textContent = CONFIG.projectTag;
+
+let currentStep = 0;
+const totalSteps = CONFIG.steps.length;
+
+// ── Stepper ──────────────────────────────────────────
+function buildStepper() {
+  const el = document.getElementById('stepper');
+  el.innerHTML = '';
+  CONFIG.steps.forEach((s, i) => {
+    if (i > 0) {
+      const conn = document.createElement('div');
+      conn.className = 'step-connector' + (i <= currentStep ? ' done' : '');
+      el.appendChild(conn);
+    }
+    const item = document.createElement('div');
+    item.className = 'step-item';
+    const circle = document.createElement('div');
+    if (i < currentStep) {
+      circle.className = 'step-circle done';
+    } else if (i === currentStep) {
+      circle.className = 'step-circle active';
+      circle.textContent = i + 1;
+    } else {
+      circle.className = 'step-circle';
+      circle.textContent = i + 1;
+    }
+    const lbl = document.createElement('div');
+    lbl.className = 'step-label' + (i === currentStep ? ' active' : '');
+    lbl.textContent = s.label;
+    item.appendChild(circle);
+    item.appendChild(lbl);
+    el.appendChild(item);
+  });
+}
+
+function updateProgress() {
+  const pct = ((currentStep) / (totalSteps - 1)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ── Chips (single select) ─────────────────────────────
+function initChips(groupId, hiddenId, multi = false) {
+  const chips = document.querySelectorAll(`#${groupId} .chip`);
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (!multi) {
+        chips.forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        document.getElementById(hiddenId).value = chip.dataset.val;
+      } else {
+        chip.classList.toggle('selected');
+        const vals = [...chips].filter(c => c.classList.contains('selected')).map(c => c.dataset.val);
+        document.getElementById(hiddenId).value = vals.join(', ');
+      }
+    });
+  });
+}
+
+// ── Validation ─────────────────────────────────────────
+function validateStep(step) {
+  let valid = true;
+  const hide = id => document.getElementById(id)?.classList.remove('show');
+  const show = id => { document.getElementById(id)?.classList.add('show'); valid = false; };
+
+  if (step === 0) {
+    hide('err-name'); hide('err-email');
+    if (!document.getElementById('name').value.trim()) show('err-name');
+    const email = document.getElementById('email').value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) show('err-email');
+  }
+  if (step === 1) {
+    hide('err-newField');
+    if (!document.getElementById('newField').value.trim()) show('err-newField');
+  }
+  if (step === 2) {
+    hide('err-goal');
+    if (!document.getElementById('goal').value) show('err-goal');
+  }
+  return valid;
+}
+
+// ── Summary ────────────────────────────────────────────
+function buildSummary() {
+  const rows = [
+    { label: "Prénom & Nom",          id: "name"       },
+    { label: "Email",                 id: "email"      },
+    { label: "Poste actuel",          id: "currentJob" },
+    { label: "Secteur",               id: "sector"     },
+    { label: "Expérience",            id: "experience", suffix: " ans" },
+    { label: "Vers quel domaine",     id: "newField"   },
+    { label: "Pourquoi ce changement",id: "why"        },
+    { label: "Étape de transition",   id: "stage"      },
+    { label: "Public cible",          id: "audience"   },
+    { label: "Marque perso",          id: "brand"      },
+    { label: "Objectif du site",      id: "goal"       },
+    { label: "Références sites",      id: "refs"       },
+    { label: "Budget",                id: "budget"     },
+    { label: "Deadline",              id: "deadline"   },
+    { label: "Autres infos",          id: "extras"     },
+  ];
+
+  const container = document.getElementById('summaryContent');
+  container.innerHTML = '';
+  rows.forEach(r => {
+    const el = document.getElementById(r.id);
+    const val = el ? (el.value + (r.suffix || '')) : '';
+    if (!val.trim() || val.trim() === (r.suffix || '').trim()) return;
+    const block = document.createElement('div');
+    block.className = 'summary-block';
+    block.innerHTML = `<div class="summary-label">${r.label}</div><div class="summary-value">${val}</div>`;
+    container.appendChild(block);
+  });
+
+  document.getElementById('btnNext').textContent = 'Envoyer ✉️';
+}
+
+// ── Navigation ─────────────────────────────────────────
+function showPanel(idx) {
+  document.querySelectorAll('.step-panel').forEach((p, i) => {
+    p.classList.toggle('visible', i === idx);
+  });
+  if (idx > 0) {
+    const p = document.getElementById(`panel-${idx}`);
+    p.classList.add('slide-in');
+    setTimeout(() => p.classList.remove('slide-in'), 400);
+  }
+  document.getElementById('btnBack').style.display = idx > 0 ? 'block' : 'none';
+  document.getElementById('btnNext').textContent = idx === totalSteps - 1 ? 'Envoyer ✉️' : 'Continuer →';
+  buildStepper();
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return;
+  if (currentStep < totalSteps - 1) {
+    currentStep++;
+    if (currentStep === totalSteps - 1) buildSummary();
+    showPanel(currentStep);
+  } else {
+    submitForm();
+  }
+}
+
+function prevStep() {
+  if (currentStep > 0) { currentStep--; showPanel(currentStep); }
+}
+
+// ── Submit via Formspree ────────────────────────────────
+async function submitForm() {
+  const btn = document.getElementById('btnNext');
+  btn.disabled = true;
+  btn.textContent = 'Envoi en cours…';
+
+  const data = {
+    "Prénom & Nom":           document.getElementById('name').value,
+    "Email":                  document.getElementById('email').value,
+    "Poste actuel":           document.getElementById('currentJob').value,
+    "Secteur":                document.getElementById('sector').value,
+    "Années d'expérience":    document.getElementById('experience').value + ' ans',
+    "Nouveau domaine":        document.getElementById('newField').value,
+    "Pourquoi":               document.getElementById('why').value,
+    "Étape transition":       document.getElementById('stage').value,
+    "Public cible":           document.getElementById('audience').value,
+    "Marque perso":           document.getElementById('brand').value,
+    "Objectif site":          document.getElementById('goal').value,
+    "Références":             document.getElementById('refs').value,
+    "Budget":                 document.getElementById('budget').value,
+    "Deadline":               document.getElementById('deadline').value,
+    "Autres infos":           document.getElementById('extras').value,
+    "_subject":               `🌱 Nouveau questionnaire – ${document.getElementById('name').value}`,
+    "_replyto":               document.getElementById('email').value,
+  };
+
+  try {
+    const res = await fetch(`https://formspree.io/f/${CONFIG.formspreeId}`, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    if (res.ok) {
+      document.getElementById('mainCard').style.display = 'none';
+      document.getElementById('stepper').style.display = 'none';
+      document.querySelector('.progress-bar-wrap').style.display = 'none';
+      const name = document.getElementById('name').value.split(' ')[0];
+      document.getElementById('successMsg').textContent =
+        `Merci ${name} ! Tes réponses ont bien été reçues. Je reviens vers toi très vite pour qu'on construise ensemble un site qui te ressemble. 🌱`;
+      document.getElementById('successScreen').classList.add('visible');
+    } else {
+      alert('Une erreur est survenue. Réessaie ou contacte-moi directement.');
+      btn.disabled = false;
+      btn.textContent = 'Envoyer ✉️';
+    }
+  } catch(e) {
+    alert('Erreur réseau. Vérifie ta connexion et réessaie.');
+    btn.disabled = false;
+    btn.textContent = 'Envoyer ✉️';
+  }
+}
+
+// ── Init ────────────────────────────────────────────────
+initChips('chips-stage', 'stage');
+initChips('chips-brand', 'brand');
+initChips('chips-goal',  'goal', true); // multi
+initChips('chips-deadline', 'deadline');
+buildStepper();
+updateProgress();
+</script>
+</body>
+</html>
